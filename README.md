@@ -1,8 +1,8 @@
 # DX-NEWTON-SenFus
 
-DEEPX NPU가 장착된 ROS 2 시스템에서 IMU, wheel odometry, visual odometry(VO)를 시간·좌표계·공분산 기준으로 정규화하고 EKF 계열 필터로 융합하는 **Sensor Fusion 라이브러리 제안서**입니다.
+DEEPX NPU가 장착된 ROS 2 시스템에서 IMU, wheel odometry, visual odometry(VO)를 시간·좌표계·공분산 기준으로 정규화하고 EKF 계열 필터로 융합하는 **Sensor Fusion 라이브러리 구성 초안**이다.
 
-> **현재 상태:** 아래 내용은 구현 대상 아키텍처와 ROS 인터페이스 정의입니다. 실제 노드와 실행 파일이 이미 구현되었다는 의미는 아닙니다.
+> **현재 상태:** 아래 내용은 구현 대상 아키텍처와 ROS 인터페이스 정의이다. 실제 노드와 실행 파일이 이미 구현되었다는 의미는 아니다.
 
 ## 1. 목표
 
@@ -18,7 +18,7 @@ DEEPX NPU가 장착된 ROS 2 시스템에서 IMU, wheel odometry, visual odometr
 
 ## 2. 중요한 설계 원칙: EKF는 CPU, 학습 모델은 NPU
 
-EKF의 핵심은 수십 차원 이하의 작은 행렬 예측·갱신, Cholesky/LDLT 분해와 분기 제어입니다. 이는 일반적으로 DEEPX NPU에 배치할 CNN/Transformer 추론보다 CPU가 더 단순하고 지연도 안정적입니다.
+EKF의 핵심은 수십 차원 이하의 작은 행렬 예측·갱신, Cholesky/LDLT 분해와 분기 제어이다. 이는 일반적으로 DEEPX NPU에 배치할 CNN/Transformer 추론보다 CPU가 더 단순하고 지연도 안정적이다.
 
 | 연산 | 권장 장치 | 설명 |
 |---|---|---|
@@ -30,7 +30,7 @@ EKF의 핵심은 수십 차원 이하의 작은 행렬 예측·갱신, Cholesky/
 | residual correction(선택) | DEEPX NPU | bounded neural correction |
 | safety gate와 최종 state | CPU | NPU 출력의 범위 검사와 fail-safe |
 
-따라서 NPU는 EKF를 대체하는 것이 아니라 **측정 품질과 noise covariance를 추정하는 보조 모델**로 사용하고, 최종 상태 추정과 안전 판단은 CPU의 검증 가능한 필터가 담당합니다.
+따라서 NPU는 EKF를 대체하는 것이 아니라 **측정 품질과 noise covariance를 추정하는 보조 모델**로 사용하고, 최종 상태 추정과 안전 판단은 CPU의 검증 가능한 필터가 담당한다.
 
 ## 3. 기반으로 삼을 Isaac ROS/ROS 2 라이브러리
 
@@ -45,7 +45,7 @@ EKF의 핵심은 수십 차원 이하의 작은 행렬 예측·갱신, Cholesky/
 
 ### 왜 `robot_localization`을 먼저 baseline으로 두는가
 
-`robot_localization`은 `nav_msgs/Odometry`, `sensor_msgs/Imu`, `PoseWithCovarianceStamped`, `TwistWithCovarianceStamped`를 받아 EKF/UKF로 융합하고 `odometry/filtered`와 TF를 발행하는 검증된 기준선입니다. 첫 구현에서는 동일 rosbag에 대해 결과를 비교하여 메시지·frame·covariance 구성이 맞는지 검증해야 합니다.
+`robot_localization`은 `nav_msgs/Odometry`, `sensor_msgs/Imu`, `PoseWithCovarianceStamped`, `TwistWithCovarianceStamped`를 받아 EKF/UKF로 융합하고 `odometry/filtered`와 TF를 발행하는 검증된 기준선이다. 첫 구현에서는 동일 rosbag에 대해 결과를 비교하여 메시지·frame·covariance 구성이 맞는지 검증해야 한다.
 
 ## 4. 상태 정의와 필터 모델
 
@@ -110,9 +110,9 @@ $$
 d_k^2=\mathbf{r}_k^\top\mathbf{S}_k^{-1}\mathbf{r}_k
 $$
 
-\(d_k^2\)가 센서별 chi-square 임계값을 넘으면 해당 update를 거부합니다.
+\(d_k^2\)가 센서별 chi-square 임계값을 넘으면 해당 update를 거부한다.
 
-## 5. 제안 패키지 구성
+## 5. 패키지 구성 초안
 
 ```text
 dx_newton_senfus/
@@ -125,7 +125,7 @@ dx_newton_senfus/
 └── test/
 ```
 
-## 6. 제안 노드
+## 6. 노드 구성 초안
 
 | 노드 | 실행 장치 | 주요 기능 |
 |---|---|---|
@@ -138,7 +138,7 @@ dx_newton_senfus/
 | `VisualSlamNode` | Isaac ROS | stereo/IMU로 VO/VIO 생성 |
 | wheel odometry node | robot driver | encoder 기반 odometry 생성 |
 
-초기 MVP에서는 `senfus_dxnn_quality_node` 없이 deterministic EKF를 완성한 다음 NPU 경로를 feature flag로 추가합니다.
+초기 MVP에서는 `senfus_dxnn_quality_node` 없이 deterministic EKF를 완성한 다음 NPU 경로를 feature flag로 추가한다.
 
 ## 7. ROS 메시지 계약
 
@@ -166,7 +166,7 @@ dx_newton_senfus/
 | `/senfus/npu_quality` | custom `SensorQualityArray` | NPU score와 적용된 covariance scale |
 | `/senfus/path` | `nav_msgs/Path` | 평가/시각화용 추정 궤적 |
 
-### Service 제안
+### Service 구성 초안
 
 | 이름 | Type | 목적 |
 |---|---|---|
@@ -204,7 +204,7 @@ flowchart LR
     G --> H["Filtered odometry + covariance"]
 ```
 
-## 9. State diagram
+## 9. 상태 다이어그램
 
 ```mermaid
 stateDiagram-v2
@@ -236,11 +236,11 @@ map -> odom -> base_link -> imu_link
                          -> camera_link -> camera_optical_frame
 ```
 
-- 로컬 연속 추정은 `odom` frame에서 수행합니다.
-- `senfus_ekf_node`만 `odom -> base_link`를 발행하도록 하여 TF 중복을 피합니다.
-- Isaac ROS Visual SLAM의 `publish_odom_to_base_tf`는 융합 graph에서 필요하면 비활성화합니다.
-- 모든 입력 covariance와 twist는 메시지 frame 정의에 맞춰 변환합니다.
-- IMU의 orientation/axis는 REP-103을 따르고 ENU/NED 혼용을 금지합니다.
+- 로컬 연속 추정은 `odom` frame에서 수행한다.
+- `senfus_ekf_node`만 `odom -> base_link`를 발행하도록 하여 TF 중복을 피한다.
+- Isaac ROS Visual SLAM의 `publish_odom_to_base_tf`는 융합 graph에서 필요하면 비활성화한다.
+- 모든 입력 covariance와 twist는 메시지 frame 정의에 맞춰 변환한다.
+- IMU의 orientation/axis는 REP-103을 따르고 ENU/NED 혼용을 금지한다.
 
 ## 11. DEEPX NPU 경로
 
@@ -313,7 +313,7 @@ map -> odom -> base_link -> imu_link
 9. ONNX → INT8 `.dxnn` 변환 및 quality node 통합
 10. KITTI/EuRoC 또는 자체 rosbag 기반 ATE/RPE/NIS 평가
 
-## References
+## 참고 자료
 
 - [NVIDIA Isaac ROS Visual SLAM](https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_visual_slam/index.html)
 - [Isaac ROS VisualSlamNode API](https://nvidia-isaac-ros.github.io/repositories_and_packages/isaac_ros_visual_slam/isaac_ros_visual_slam/index.html)
