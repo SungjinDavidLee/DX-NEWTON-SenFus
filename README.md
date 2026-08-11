@@ -51,11 +51,11 @@ EKF의 핵심은 수십 차원 이하의 작은 행렬 예측·갱신, Cholesky/
 
 권장 nominal state:
 
-$
+$$
 \mathbf{x}
 =
 [\mathbf{p},\mathbf{v},\mathbf{q},\mathbf{b}_a,\mathbf{b}_g]
-$
+$$
 
 - \(\mathbf{p}\): position
 - \(\mathbf{v}\): velocity
@@ -65,50 +65,50 @@ $
 
 15차 error state:
 
-$
+$$
 \delta \mathbf{x}
 =
 [\delta\mathbf{p},\delta\mathbf{v},\delta\boldsymbol{\theta},
 \delta\mathbf{b}_a,\delta\mathbf{b}_g]
-$
+$$
 
 IMU마다 prediction:
 
-$
+$$
 \hat{\mathbf{x}}_{k|k-1}
 =
 f(\hat{\mathbf{x}}_{k-1|k-1},\mathbf{u}_k,\Delta t)
-$
+$$
 
-$
+$$
 \mathbf{P}_{k|k-1}
 =
 \mathbf{F}_k\mathbf{P}_{k-1|k-1}\mathbf{F}_k^\top+\mathbf{Q}_k
-$
+$$
 
 Odometry/VO마다 measurement update:
 
-$
+$$
 \mathbf{r}_k=\mathbf{z}_k-h(\hat{\mathbf{x}}_{k|k-1})
-$
+$$
 
-$
+$$
 \mathbf{S}_k
 =
 \mathbf{H}_k\mathbf{P}_{k|k-1}\mathbf{H}_k^\top+\mathbf{R}_k
-$
+$$
 
-$
+$$
 \mathbf{K}_k
 =
 \mathbf{P}_{k|k-1}\mathbf{H}_k^\top\mathbf{S}_k^{-1}
-$
+$$
 
 Outlier gate:
 
-$
+$$
 d_k^2=\mathbf{r}_k^\top\mathbf{S}_k^{-1}\mathbf{r}_k
-$
+$$
 
 \(d_k^2\)가 센서별 chi-square 임계값을 넘으면 해당 update를 거부합니다.
 
